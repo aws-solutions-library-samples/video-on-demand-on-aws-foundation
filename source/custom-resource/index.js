@@ -2,7 +2,7 @@
  * Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
  *  SPDX-License-Identifier: Apache-2.0
  */
-const { v4: uuidv4} = require('uuid');
+const { randomUUID } = require('node:crypto');
 const mediaconvert = require('./lib/mediaconvert');
 const s3 = require('./lib/s3');
 const cfn = require('./lib/cfn');
@@ -17,7 +17,7 @@ exports.handler = async (event, context) => {
                     /**
                     * Create UUID for the stack creation. this is used by AWS for annomous metrics
                     */
-                    responseData.UUID = uuidv4();
+                    responseData.UUID = randomUUID();
                     /**
                     * Get the API endpoint for mediaconvert
                     */

@@ -1,0 +1,67 @@
+name: CI
+
+# Validation-only CI: install, build, unit test, and `cdk synth` (which enforces the
+# AwsSolutionsChecks cdk-nag aspect). No AWS credentials and no deploy. This is the
+# gate Dependabot security PRs must pass before they can merge.
+
+on:
+  push:
+    branches: [main]
+  pull_request:            # pull_request (NOT pull_request_target): fork PRs run with a
+    branches: [main]       # read-only token and no access to secrets.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [cdk, custom-resource, job-complete, job-submit]
+    defaults:
+      run:
+        working-directory: source/${{ matrix.package }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: source/${{ matrix.package }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript build
+        if: matrix.package == 'cdk'
+        run: npm run build
+
+      - name: Unit tests
+        run: npm test
+
+      - name: CDK synth (enforces cdk-nag)
+        if: matrix.package == 'cdk'
+        run: npx cdk synth -q
+
+  # Single stable check name to mark as required in branch protection.
+  result:
+    name: CI result
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail if any package failed
+        if: needs.test.result != 'success'
+        run: exit 1

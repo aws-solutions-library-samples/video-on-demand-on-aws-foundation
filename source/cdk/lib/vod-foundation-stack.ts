@@ -280,7 +280,7 @@ export class VodFoundation extends cdk.Stack {
         );
 
         const customResourceLambda = new lambda.Function(this, 'CustomResource', {
-            runtime: lambda.Runtime.NODEJS_22_X,
+            runtime: lambda.Runtime.NODEJS_24_X,
             handler: 'index.handler',
             description: 'CFN Custom resource to copy assets to S3 and get the MediaConvert endpoint',
             environment: {
@@ -361,7 +361,7 @@ export class VodFoundation extends cdk.Stack {
 
         const jobSubmit = new lambda.Function(this, 'jobSubmit', {
             code: lambda.Code.fromAsset(`../job-submit`),
-            runtime: lambda.Runtime.NODEJS_22_X,
+            runtime: lambda.Runtime.NODEJS_24_X,
             handler: 'index.handler',
             timeout: cdk.Duration.seconds(30),
             retryAttempts:0,
@@ -449,7 +449,7 @@ export class VodFoundation extends cdk.Stack {
 
         const jobComplete = new lambda.Function(this, 'JobComplete', {
             code: lambda.Code.fromAsset(`../job-complete`),
-            runtime: lambda.Runtime.NODEJS_22_X,
+            runtime: lambda.Runtime.NODEJS_24_X,
             handler: 'index.handler',
             timeout: cdk.Duration.seconds(30),
             retryAttempts:0,
