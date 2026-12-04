@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-04
+
+### Added
+
+- GitHub Actions CI workflow (install, build, unit tests, cdk synth with cdk-nag) for all source packages
+
+### Changed
+
+- Upgraded Lambda functions runtime from Node.js 22 to Node.js 24
+
+### Fixed
+
+- Upgraded aws-cdk CLI to match aws-cdk-lib (cloud assembly schema mismatch broke cdk synth)
+- Fixed Lambda init failure (`ERR_REQUIRE_ESM`) caused by the ESM-only `uuid` v14 package; replaced `uuid` with the built-in `crypto.randomUUID()` and removed the dependency
+
 ## [1.3.14] - 2026-06-02
 
 ### Security
